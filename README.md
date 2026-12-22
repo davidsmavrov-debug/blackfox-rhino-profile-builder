@@ -1,5 +1,7 @@
 # BlackFox Profile Builder 1.0.0
 
+![BlackFox Profile Builder for Rhino and Grasshopper](docs/profile-builder-banner.png)
+
 Free and open-source Yak package for Rhino and Grasshopper on Windows, built against Rhino 8.23.
 
 ## Install
