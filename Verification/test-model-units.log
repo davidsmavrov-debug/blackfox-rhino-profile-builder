@@ -1,0 +1,6 @@
+PASS: Millimeters - IPE 200 section is 100 x 200 model units; offset scaled consistently
+PASS: Centimeters - IPE 200 section is 10 x 20 model units; offset scaled consistently
+PASS: Meters - IPE 200 section is 0.1 x 0.2 model units; offset scaled consistently
+PASS: Inches - IPE 200 section is 3.93700787401575 x 7.8740157480315 model units; offset scaled consistently
+PASS: Feet - IPE 200 section is 0.328083989501312 x 0.656167979002625 model units; offset scaled consistently
+PASS: CustomUnits - IPE 200 section is 0.05 x 0.1 model units; offset scaled consistently

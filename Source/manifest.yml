@@ -1,0 +1,11 @@
+name: blackfox_profile_builder_public
+version: 1.0.0
+authors:
+  - David Mavrov
+description: Free open-source native solid profile members, reusable assemblies, 10,531 documented standard sections and local 3DM libraries for Rhino 8 and Grasshopper.
+url: https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder
+keywords:
+  - steel
+  - profiles
+  - solids
+  - grasshopper

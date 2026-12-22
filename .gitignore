@@ -1,0 +1,5 @@
+*.yak
+*.zip
+*.sha256
+Source/build/
+Verification/build.log

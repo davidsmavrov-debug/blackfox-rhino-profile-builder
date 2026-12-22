@@ -1,0 +1,5 @@
+Run .\build.ps1 in PowerShell on Windows with Rhino 8 and Grasshopper installed.
+The build script uses the Windows .NET Framework C# compiler and the Rhino SDK
+assemblies supplied by your Rhino installation. The .yak file appears in build.
+Run python catalog.py from this directory if you need to regenerate European.tsv and Standardized.tsv
+from the bundled public JSON line and arc source data. The build uses the checked-in table.

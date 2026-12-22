@@ -1,0 +1,19 @@
+CHS-CF / CHS 48.3x3 : straight faces 4, cylindrical faces 2; miter faces 6
+  Revolution 360 : 2 faces
+  Revolution 90 : 4 faces
+USA · AISC 16 HSS Round / HSS1.660X0.140 : straight faces 4, cylindrical faces 2; miter faces 6
+  Revolution 360 : 2 faces
+  Revolution 90 : 4 faces
+IPE / IPE 200 : straight faces 18, cylindrical faces 4; miter faces 34
+  Revolution 360 : 14 faces
+  Revolution 90 : 16 faces
+RHS-CF / RHS 100x50x4 : straight faces 11, cylindrical faces 4; miter faces 34
+  Revolution 360 : 15 faces
+  Revolution 90 : 17 faces
+FLAT / FLAT 160x5 : straight faces 6, cylindrical faces 0; miter faces 10
+  Revolution 360 : 3 faces
+  Revolution 90 : 5 faces
+PASS: custom native circular profile and member metadata round trip
+PASS: Millimeters actual document, native tube diameter 48.3 mm
+PASS: Meters actual document, native tube diameter 48.3 mm
+PASS: Inches actual document, native tube diameter 48.3 mm
