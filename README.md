@@ -1,17 +1,20 @@
 # BlackFox Profile Builder 1.0.0
 
-Free and open-source Yak package for Rhino and Grasshopper on Windows, built against Rhino 8.23.
+Free and open-source Yak package for Rhino and Grasshopper on Windows, with separate builds for Rhino 7.24+ and Rhino 8.23+.
 
 ## Install
 
 1. Close Rhino. Install only one edition of BlackFox Profile Builder at a time; the public and other editions share component identifiers for Grasshopper document compatibility.
-2. Run the following in PowerShell, replacing the example path with the path to your downloaded package.
+2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or download the Yak matching your Rhino version. For manual installation, run the matching command below, replacing the example path with your downloaded package.
 
    ```powershell
+   # Rhino 8.23+
    & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.0-rh8_23-win.yak"
+   # Rhino 7.24+
+   & "C:\Program Files\Rhino 7\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.0-rh7_24-win.yak"
    ```
 
-3. Start Rhino. Click the **Profile Builder** toolbar icon or run `BlackFoxProfileBuilder`. The toolbar button can be docked with Rhino toolbars. In Grasshopper, click **Profile Builder** in the editor menu to open the same window, or use the components on the **BlackFox** tab.
+3. Start Rhino. Click the **Profile Builder** toolbar icon or run `BlackFoxProfileBuilder`. The toolbar button can be docked with Rhino toolbars. Rhino 7 users can run `BlackFoxProfileBuilder` or manually load the supplied `.rui` file; automatic toolbar positioning is available on Rhino 8. In Grasshopper, click **Profile Builder** in the editor menu to open the same window, or use the components on the **BlackFox** tab.
 
 ## Build and edit solids
 
@@ -52,6 +55,6 @@ GOST expansion: 5,235 validated sections from 25 series. 123 matching GOST R 578
 
 ## Verification
 
-All 10,531 public sections generated valid native closed Breps in Rhino 8, zero failures. Native straight, miter, revolve, actual model unit tests and dependent Grasshopper Value Lists passed. Windows Rhino 8.23 build; other platforms have not been independently tested.
+All 10,531 public sections generated valid native closed Breps in both Rhino 7.24 and Rhino 8.23, zero failures. Native straight, miter, revolve, model unit tests and dependent Grasshopper Value Lists passed on both versions. Windows only; older service releases and other platforms have not been independently tested.
 
 Created by David Mavrov, with development assistance from ChatGPT and Codex (OpenAI).
