@@ -52,6 +52,8 @@ BlackFox Profile Builder is GPL-3.0-only. The corresponding source archive conta
 
 ## Sources
 
+MetalGuide is a dimensional reference for independently generated GOST CAD outlines; no open-data or redistribution licence for its compiled tables is claimed. See the expanded GOST source attribution in Standardized SOURCES.md. GPL-3.0-only applies to BlackFox original code and contributions, not third-party rights.
+
 See Standardized SOURCES.md and Standardized LICENSES.txt. The documented geometry and third-party data sources are included with the release. Geometry is CAD reference data; verify actual dimensions, material properties and structural suitability.
 
 
