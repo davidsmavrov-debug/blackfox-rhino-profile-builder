@@ -5,7 +5,7 @@ Free and open-source Yak package for Rhino and Grasshopper on Windows, with sepa
 ## Install
 
 1. Close Rhino. Install only one edition of BlackFox Profile Builder at a time; the public and other editions share component identifiers for Grasshopper document compatibility.
-2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or download the Yak matching your Rhino version. For manual installation, run the matching command below, replacing the example path with your downloaded package.
+2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or [download the revised Yak matching your Rhino version](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.0-review2). For manual installation, run the matching command below, replacing the example path with your downloaded package.
 
    ```powershell
    # Rhino 8.23+
@@ -18,7 +18,7 @@ Free and open-source Yak package for Rhino and Grasshopper on Windows, with sepa
 
 ### Rhino 6 legacy preview
 
-An optional [Rhino 6.8+ Windows legacy preview and matching source](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.0) is available for manual installation. It compiles against the signed Rhino 6.8 SDK, and the same backported source passed the native Rhino 7.24 geometry, UI, units and recipe tests. Native Rhino 6 validation is still pending. Follow the legacy README's installation instructions and limitations: custom-named model units are unsupported, and custom curve recipes use a separate metadata format. Rhino 7 and 8 remain the fully verified releases.
+An optional [Rhino 6.8+ Windows legacy preview and matching source](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.0-review2) is available for manual installation. It compiles against the signed Rhino 6.8 SDK, and the same backported source passed the native Rhino 7.24 geometry, UI, units and recipe tests. Native Rhino 6 validation is still pending. Follow the legacy README's installation instructions and limitations: custom-named model units are unsupported, and custom curve recipes use a separate metadata format. Rhino 7 and 8 remain the fully verified releases.
 
 ## Build and edit solids
 
@@ -52,7 +52,7 @@ BlackFox Profile Builder is GPL-3.0-only. The corresponding source archive conta
 
 ## Sources
 
-MetalGuide is a dimensional reference for independently generated GOST CAD outlines; no open-data or redistribution licence for its compiled tables is claimed. See the expanded GOST source attribution in Standardized SOURCES.md. GPL-3.0-only applies to BlackFox original code and contributions, not third-party rights.
+MetalGuide is a dimensional reference for independently generated GOST CAD outlines; no open-data or redistribution licence for its compiled tables is claimed. See the expanded GOST source attribution in Standardized SOURCES.md. GPL-3.0-only applies to BlackFox original code and contributions, not third-party rights. We will comply with valid rights-holder removal requests.
 
 See Standardized SOURCES.md and Standardized LICENSES.txt. The documented geometry and third-party data sources are included with the release. Geometry is CAD reference data; verify actual dimensions, material properties and structural suitability.
 
