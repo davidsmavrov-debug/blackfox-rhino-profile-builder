@@ -1,0 +1,14 @@
+Host: 7.24.22308.15001; catalog count=10531
+zero gap CHS-CF / CHS 48.3x3 90 PASS
+zero gap CHS-CF / CHS 48.3x3 360 PASS
+zero gap RHS-CF / RHS 100x50x4 90 PASS
+zero gap RHS-CF / RHS 100x50x4 360 PASS
+zero gap SHS-CF / SHS 100x100x4 90 PASS
+zero gap SHS-CF / SHS 100x100x4 360 PASS
+zero gap IPE / IPE 200 90 PASS
+zero gap IPE / IPE 200 360 PASS
+zero gap FLAT / FLAT 160x5 90 PASS
+zero gap FLAT / FLAT 160x5 360 PASS
+GH Revolve exposes fifth optional input, original GUID c3e9336e-d1cc-4442-88ce-f90dc3217802
+Catalog straight PASS=10531 FAIL=0
+PASS: 120 offset/signed-rotation/invalid-gap cases, physical dimensions and manifold edges verified

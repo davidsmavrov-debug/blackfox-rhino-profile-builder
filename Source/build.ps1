@@ -1,10 +1,10 @@
-param([string]$Rhino = 'C:\Program Files\Rhino 8')
+param([string]$Rhino = 'C:\Program Files\Rhino 8',[string]$BuildDir='build')
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $system = Join-Path $Rhino 'System'
 $gh = Join-Path $Rhino 'Plug-ins\Grasshopper'
 $src = Join-Path $PSScriptRoot 'src'
-$package = New-Item (Join-Path $PSScriptRoot 'build') -ItemType Directory -Force
+$package = New-Item (Join-Path $PSScriptRoot $BuildDir) -ItemType Directory -Force
 $misc = New-Item (Join-Path $package.FullName 'misc') -ItemType Directory -Force
 $core = Join-Path $package.FullName 'BlackFox.ProfileCore.dll'
 $common = Join-Path $system 'RhinoCommon.dll'

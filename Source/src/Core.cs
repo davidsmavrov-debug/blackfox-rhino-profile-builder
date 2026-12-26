@@ -870,39 +870,53 @@ namespace BlackFox.ProfileRhino
         }
         public static Brep Revolve(Section section, Line axis, double angle, int segments, double units, double tol)
         {
-            if (!(angle>0 && angle<=360)) throw new ArgumentException("Use a sweep greater than zero and at most 360 degrees.");
+            return Revolve(section,axis,angle,segments,units,tol,0);
+        }
+        // Axis clearance is a radial distance in the current Rhino model units,
+        // measured from the nearest section boundary to the axis.
+        public static Brep Revolve(Section section, Line axis, double angle, int segments, double units, double tol, double axisClearance)
+        {
+            if (!(Math.Abs(angle)>0 && Math.Abs(angle)<=360)) throw new ArgumentException("Use a nonzero sweep between -360 and 360 degrees.");
+            if (double.IsNaN(axisClearance) || double.IsInfinity(axisClearance) || axisClearance<0)
+                throw new ArgumentException("Axis clearance must be a finite nonnegative model-unit distance.");
+            if (axisClearance>0 && axisClearance<=tol)
+                throw new ArgumentException("Positive axis clearance must exceed the model absolute tolerance.");
             var direction=Direction(axis.From,axis.To,tol);
             var radial=Frame(axis.From,direction).XAxis;
             var curves=ProfileCurves(section,new Options(),units);
             var bounds=BoundingBox.Empty;
             foreach(var c in curves) bounds.Union(c.GetBoundingBox(true));
             var position=Transform.PlaneToPlane(Plane.WorldXY,new Plane(axis.From,radial,direction)) *
-                Transform.Translation(-bounds.Min.X,-bounds.Min.Y,0);
+                Transform.Translation(axisClearance-bounds.Min.X,-bounds.Min.Y,0);
             var first=curves.Select(c=>Xform(c,position)).ToList();
-            double radians=RhinoMath.ToRadians(angle);
-            bool closed=Math.Abs(angle-360)<1e-8;
+            double radians=RhinoMath.ToRadians(Math.Abs(angle));
+            var rotationDirection=angle<0 ? -direction : direction;
+            var revolveAxis=new Line(axis.From,axis.From+rotationDirection*axis.Length);
+            bool closed=Math.Abs(Math.Abs(angle)-360)<1e-8;
             var outer=new List<Brep>();var inner=new List<Brep>();
             for(int j=0;j<first.Count;j++)
             foreach(var c in Segments(first[j]))
             {
                 if(c.IsLinear(tol*.01) && axis.DistanceTo(c.PointAtStart,false)<=tol*.01 && axis.DistanceTo(c.PointAtEnd,false)<=tol*.01) continue;
-                var surface=RevSurface.Create(c,axis,0,radians);
+                var surface=RevSurface.Create(c,revolveAxis,0,radians);
                 var b=surface==null?null:Brep.CreateFromRevSurface(surface,false,false);
-                if(b==null) throw new ArgumentException("Could not construct a native revolve surface.");
+                if(b==null) throw new ArgumentException("Could not construct a native revolve surface."+(axisClearance==0 ? " If the profile touches the axis, enter a positive clearance greater than the model absolute tolerance." : ""));
                 (closed&&j>0?inner:outer).Add(b);
             }
             if(!closed)
             {
-                var last=first.Select(c=>Xform(c,Transform.Rotation(radians,direction,axis.From))).ToList();
+                var last=first.Select(c=>Xform(c,Transform.Rotation(radians,rotationDirection,axis.From))).ToList();
                 foreach(var ringSet in new[]{first,last})
                 {
                     var cap=Brep.CreatePlanarBreps(ringSet,tol);
-                    if(cap==null||cap.Length!=1) throw new ArgumentException("Could not cap the native revolution.");
+                    if(cap==null||cap.Length!=1) throw new ArgumentException("Could not cap the native revolution."+(axisClearance==0 ? " If the profile touches the axis, enter a positive clearance greater than the model absolute tolerance." : ""));
                     outer.Add(cap[0]);
                 }
             }
             var joined=Brep.JoinBreps(outer,tol);
-            if(joined==null || joined.Length==0) throw new ArgumentException("The native revolution did not join.");
+            if(joined==null || joined.Length==0) throw new ArgumentException("The native revolution did not join."+(axisClearance==0 ? " If the profile touches the axis, enter a positive clearance greater than the model absolute tolerance." : ""));
+            if (axisClearance==0 && joined.Any(b=>b==null || !b.IsValid || !b.IsSolid))
+                throw new ArgumentException("The section touches the axis and did not form a closed solid. Enter a positive axis clearance greater than the model absolute tolerance.");
             var shells=joined.Select(b=>Solid(b)).OrderByDescending(b=>Quantities.Volume(b)).ToList();
             var solid=shells[0];
             // A profile may meet the axis at multiple separate edges (e.g. IPE).
@@ -910,14 +924,14 @@ namespace BlackFox.ProfileRhino
             foreach(var shell in shells.Skip(1))
             {
                 if(!closed || !shell.Vertices.Cast<BrepVertex>().All(v=>solid.IsPointInside(v.Location,tol,false)))
-                    throw new ArgumentException("The native revolution produced disconnected solids.");
+                    throw new ArgumentException("The native revolution produced disconnected solids."+(axisClearance==0 ? " If the profile touches the axis, enter a positive clearance greater than the model absolute tolerance." : ""));
                 shell.Flip();solid.Append(shell);
             }
             solid=Solid(solid);
             if(inner.Count>0)
             {
                 var voids=Brep.JoinBreps(inner,tol);
-                if(voids==null) throw new ArgumentException("Could not form revolution cavities.");
+                if(voids==null) throw new ArgumentException("Could not form revolution cavities."+(axisClearance==0 ? " If the profile touches the axis, enter a positive clearance greater than the model absolute tolerance." : ""));
                 foreach(var cavity in voids){var shell=Solid(cavity);shell.Flip();solid.Append(shell);}
                 solid=Solid(solid);
             }

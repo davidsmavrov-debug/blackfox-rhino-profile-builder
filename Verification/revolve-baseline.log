@@ -1,0 +1,12 @@
+Host: 8.23.25251.13001; catalog count=10531
+zero gap CHS-CF / CHS 48.3x3 90 PASS
+zero gap CHS-CF / CHS 48.3x3 360 PASS
+zero gap RHS-CF / RHS 100x50x4 90 PASS
+zero gap RHS-CF / RHS 100x50x4 360 PASS
+zero gap SHS-CF / SHS 100x100x4 90 PASS
+zero gap SHS-CF / SHS 100x100x4 360 PASS
+zero gap IPE / IPE 200 90 PASS
+zero gap IPE / IPE 200 360 PASS
+zero gap FLAT / FLAT 160x5 90 PASS
+zero gap FLAT / FLAT 160x5 360 PASS
+FAIL: existing engine does not expose axis-clearance overload or signed negative sweeps

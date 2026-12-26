@@ -1,24 +1,24 @@
-# BlackFox Profile Builder 1.0.0
+# BlackFox Profile Builder 1.0.1
 
 Free and open-source Yak package for Rhino and Grasshopper on Windows, with separate builds for Rhino 7.24+ and Rhino 8.23+.
 
 ## Install
 
 1. Close Rhino. Install only one edition of BlackFox Profile Builder at a time; the public and other editions share component identifiers for Grasshopper document compatibility.
-2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or download the Yak matching your Rhino version. For manual installation, run the matching command below, replacing the example path with your downloaded package.
+2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or [download the revised Yak matching your Rhino version](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.1). For manual installation, run the matching command below, replacing the example path with your downloaded package.
 
    ```powershell
    # Rhino 8.23+
-   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.0-rh8_23-win.yak"
+   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.1-rh8_23-win.yak"
    # Rhino 7.24+
-   & "C:\Program Files\Rhino 7\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.0-rh7_24-win.yak"
+   & "C:\Program Files\Rhino 7\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.1-rh7_24-win.yak"
    ```
 
 3. Start Rhino. Click the **Profile Builder** toolbar icon or run `BlackFoxProfileBuilder`. The toolbar button can be docked with Rhino toolbars. Rhino 7 users can run `BlackFoxProfileBuilder` or manually load the supplied `.rui` file; automatic toolbar positioning is available on Rhino 8. In Grasshopper, click **Profile Builder** in the editor menu to open the same window, or use the components on the **BlackFox** tab.
 
 ### Rhino 6 legacy preview
 
-An optional [Rhino 6.8+ Windows legacy preview and matching source](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.0) is available for manual installation. It compiles against the signed Rhino 6.8 SDK, and the same backported source passed the native Rhino 7.24 geometry, UI, units and recipe tests. Native Rhino 6 validation is still pending. Follow the legacy README's installation instructions and limitations: custom-named model units are unsupported, and custom curve recipes use a separate metadata format. Rhino 7 and 8 remain the fully verified releases.
+An optional [Rhino 6.8+ Windows legacy preview and matching source](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.1) is available for manual installation. It compiles against the official McNeel RhinoCommon and Grasshopper 6.8 SDK packages; the backported source passed native Rhino 7.24 catalog and revised revolve tests. Native Rhino 6 validation is still pending. Follow the legacy README's installation instructions and limitations: custom-named model units are unsupported, and custom curve recipes use a separate metadata format. Rhino 7 and 8 remain the fully verified releases.
 
 ## Build and edit solids
 
@@ -52,7 +52,7 @@ BlackFox Profile Builder is GPL-3.0-only. The corresponding source archive conta
 
 ## Sources
 
-MetalGuide is a dimensional reference for independently generated GOST CAD outlines; no open-data or redistribution licence for its compiled tables is claimed. See the expanded GOST source attribution in Standardized SOURCES.md. GPL-3.0-only applies to BlackFox original code and contributions, not third-party rights.
+MetalGuide is a dimensional reference for independently generated GOST CAD outlines; no open-data or redistribution licence for its compiled tables is claimed. See the expanded GOST source attribution in Standardized SOURCES.md. GPL-3.0-only applies to BlackFox original code and contributions, not third-party rights. We will comply with valid rights-holder removal requests.
 
 See Standardized SOURCES.md and Standardized LICENSES.txt. The documented geometry and third-party data sources are included with the release. Geometry is CAD reference data; verify actual dimensions, material properties and structural suitability.
 
@@ -64,3 +64,7 @@ GOST expansion: 5,235 validated sections from 25 series. 123 matching GOST R 578
 All 10,531 public sections generated valid native closed Breps in both Rhino 7.24 and Rhino 8.23, zero failures. Native straight, miter, revolve, model unit tests and dependent Grasshopper Value Lists passed on both versions. Windows only; older service releases and other platforms have not been independently tested.
 
 Created by David Mavrov, with development assistance from ChatGPT and Codex (OpenAI).
+
+## 1.0.1: Revolve radial clearance
+
+Revolve accepts an optional nonnegative radial gap from the closest profile boundary to the axis, in active document units. Zero retains original placement. A positive gap greater than the model absolute tolerance prevents problematic rounded-corner contact with the axis. Sweeps now support both signs up to 360 degrees. In Grasshopper, the original four-input component is upgraded with an optional fifth Axis clearance input; old definitions remain reusable. Native Rhino 7.24/8.23: 10,531/10,531 catalog solids and 120 new regressions per host. Rhino 6 preview native validation still pending.

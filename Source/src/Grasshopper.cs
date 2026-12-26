@@ -12,7 +12,7 @@ using Rhino;
 using Rhino.Geometry;
 using BlackFox.ProfileRhino;
 
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 [assembly: Guid("b50ad410-cd3e-4dcf-aa72-fbe57ec1d469")]
 
 namespace BlackFox.ProfileGrasshopper
@@ -199,13 +199,16 @@ namespace BlackFox.ProfileGrasshopper
             p.AddLineParameter("Axis","L","Revolve axis",GH_ParamAccess.item);
             p.AddNumberParameter("Sweep","A","Degrees",GH_ParamAccess.item,360);
             p.AddIntegerParameter("Segments","N","Legacy segment count (native revolutions are smooth)",GH_ParamAccess.item,48);
+            p.AddNumberParameter("Axis clearance","C","Nonnegative gap from the nearest section boundary to the axis, in model units. Zero retains original placement.",GH_ParamAccess.item,0);
+            p[4].Optional=true;
         }
         protected override void RegisterOutputParams(GH_OutputParamManager p) {p.AddBrepParameter("Solid","B","Closed Rhino Brep",GH_ParamAccess.item);}
         protected override void SolveInstance(IGH_DataAccess da)
         {
-            string s=""; Line axis=Line.Unset; double a=360; int n=48;
+            string s=""; Line axis=Line.Unset; double a=360; int n=48; double clearance=0;
             if(!da.GetData(0,ref s)||!da.GetData(1,ref axis)||!da.GetData(2,ref a)||!da.GetData(3,ref n)) return;
-            try {da.SetData(0,Engine.Revolve(Library.Find(s,Tolerance/Units),axis,a,n,Units,Tolerance));}
+            if(Params.Input.Count>4) da.GetData(4,ref clearance);
+            try {da.SetData(0,Engine.Revolve(Library.Find(s,Tolerance/Units),axis,a,n,Units,Tolerance,clearance));}
             catch(Exception e){Error(e);}
         }
     }

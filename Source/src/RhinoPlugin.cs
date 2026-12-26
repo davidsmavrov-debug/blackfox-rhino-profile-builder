@@ -19,7 +19,7 @@ using Rhino.Input.Custom;
 using Rhino.PlugIns;
 
 [assembly: AssemblyTitle("BlackFox Profile Builder")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 [assembly: System.Runtime.InteropServices.Guid("D8887BD8-0921-47DA-92B3-EB35BD9A1230")]
 
 namespace BlackFox.ProfileBuilder
@@ -205,7 +205,7 @@ namespace BlackFox.ProfileBuilder
                 "GRASSHOPPER\r\nFind catalog, section, sweep, revolve, assembly and quantity components on the BlackFox tab." });
             var about = Page(tabs, "About");
             Row(about, "BlackFox Profile Builder");
-            Row(about, "Version 1.0.0  ·  Rhino 8 and Grasshopper  ·  GPL-3.0-only");
+            Row(about, "Version 1.0.1  ·  Rhino 8 and Grasshopper  ·  GPL-3.0-only");
             Row(about, Button("Restore toolbar icon", () => { string message; ToolbarPlacement.TryPlace(out message); MessageBox.Show(this,message,"Profile Builder"); }));
             Row(about, "Free, open source. 10,531 sections in 83 documented libraries.");
             RefreshLayers();
@@ -461,10 +461,12 @@ namespace BlackFox.ProfileBuilder
         {
             var axis=Draw(false); if(axis==null) return;
             double turn=360;
-            if(RhinoGet.GetNumber("Angle in degrees",false,ref turn)!=Result.Success) return;
+            if(RhinoGet.GetNumber("Angle in degrees (-360 to 360, nonzero)",false,ref turn)!=Result.Success) return;
+            double clearance=0;
+            if(RhinoGet.GetNumber("Axis clearance (model units; 0 = original placement)",false,ref clearance)!=Result.Success) return;
             var section=Active(d);
             var transformed=new Section { Family=section.Family,Name=section.Name,Rings=Engine.TransformSection(section,Settings(),1), NativeLoops=Engine.ProfileCurves(section,Settings(),1) };
-            d.Objects.AddBrep(Engine.Revolve(transformed,new Line(axis.PointAtStart,axis.PointAtEnd),turn,Math.Max(12,(int)Math.Ceiling(Math.Abs(turn)/5)),Units(d),d.ModelAbsoluteTolerance),BuildAttributes(d,mark.Text));
+            d.Objects.AddBrep(Engine.Revolve(transformed,new Line(axis.PointAtStart,axis.PointAtEnd),turn,Math.Max(12,(int)Math.Ceiling(Math.Abs(turn)/5)),Units(d),d.ModelAbsoluteTolerance,clearance),BuildAttributes(d,mark.Text));
         }
         static ObjRef PickSolid(string prompt)
         {

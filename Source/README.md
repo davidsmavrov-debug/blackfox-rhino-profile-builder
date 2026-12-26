@@ -1,4 +1,4 @@
-# BlackFox Profile Builder 1.0.0
+# BlackFox Profile Builder 1.0.1
 
 Free and open-source Yak package for Rhino and Grasshopper on Windows, built against Rhino 8.23.
 
@@ -8,7 +8,7 @@ Free and open-source Yak package for Rhino and Grasshopper on Windows, built aga
 2. Run the following in PowerShell, replacing the example path with the path to your downloaded package.
 
    ```powershell
-   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.0-rh8_23-win.yak"
+   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.1-rh8_23-win.yak"
    ```
 
 3. Start Rhino. Click the **Profile Builder** toolbar icon or run `BlackFoxProfileBuilder`. The toolbar button can be docked with Rhino toolbars. In Grasshopper, click **Profile Builder** in the editor menu to open the same window, or use the components on the **BlackFox** tab.
@@ -54,6 +54,12 @@ GOST expansion: 5,235 validated sections from 25 series. 123 matching GOST R 578
 
 ## Verification
 
-All 10,531 public sections generated valid native closed Breps in Rhino 8, zero failures. Native straight, miter, revolve, actual model unit tests and dependent Grasshopper Value Lists passed. Windows Rhino 8.23 build; other platforms have not been independently tested.
+All 10,531 public sections generated valid native closed Breps in Rhino 8, zero failures. Native straight, miter, revolve, actual model unit tests and dependent Grasshopper Value Lists passed. Windows Rhino 7.24 and 8.23 builds; other platforms have not been independently tested.
 
 Created by David Mavrov, with development assistance from ChatGPT and Codex (OpenAI).
+
+## 1.0.1: Revolve axis clearance
+
+After choosing the rotation axis and signed sweep angle, enter the nonnegative radial gap from the nearest section boundary to the axis in current Rhino model units. The Grasshopper Revolve component exposes the same optional Axis clearance input; zero preserves the historical placement. If contact at zero prevents valid closed geometry, enter a positive gap greater than the document absolute tolerance. Positive or negative sweeps use native smooth surfaces, not segmented approximations. The specified gap is never silently altered.
+
+Native Rhino 7.24 and 8.23 validation for v1.0.1: every catalog section (10531 in this edition) yielded a valid closed native straight Brep; 120 offset, signed sweep, unit-scale and invalid-input regression checks passed on each host. An original saved four-input Grasshopper Revolve component upgraded to five inputs and produced one valid closed solid with the exact requested clearance in Rhino 8.
