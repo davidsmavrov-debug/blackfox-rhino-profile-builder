@@ -46,6 +46,18 @@ namespace BlackFox.ProfileGrasshopper
             launch.ToolTipText="Open BlackFox Profile Builder";
             launch.Click += (source,eventArgs)=>OpenBuilder();
             menu.Items.Add(launch);
+            var tutorials=new ToolStripMenuItem("Profile Builder Tutorials");
+            tutorials.ToolTipText="Open the BlackFox video tutorials in your browser";
+            tutorials.DropDownItems.Add("Rhino tutorial (YouTube)", null,
+                (source,eventArgs)=>OpenTutorial(TutorialLinks.OpenRhino));
+            tutorials.DropDownItems.Add("Grasshopper tutorial (YouTube)", null,
+                (source,eventArgs)=>OpenTutorial(TutorialLinks.OpenGrasshopper));
+            menu.Items.Add(tutorials);
+        }
+        internal static void OpenTutorial(Action open)
+        {
+            try { open(); }
+            catch(Exception error) { MessageBox.Show(error.Message,"Profile Builder"); }
         }
         internal static void OpenBuilder()
         {
@@ -124,6 +136,10 @@ namespace BlackFox.ProfileGrasshopper
             var item=Menu_AppendItem(menu,"Open Profile Builder panel",
                 (sender,args)=>ProfileCategory.OpenBuilder());
             item.Image=ProfileIcons.Draw(16,"Catalog");
+            Menu_AppendItem(menu,"Rhino tutorial (YouTube)",
+                (sender,args)=>ProfileCategory.OpenTutorial(TutorialLinks.OpenRhino));
+            Menu_AppendItem(menu,"Grasshopper tutorial (YouTube)",
+                (sender,args)=>ProfileCategory.OpenTutorial(TutorialLinks.OpenGrasshopper));
         }
     }
 

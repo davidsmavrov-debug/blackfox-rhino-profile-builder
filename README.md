@@ -20,6 +20,13 @@ Free and open-source Yak package for Rhino and Grasshopper on Windows, with sepa
 
 An optional [Rhino 6.8+ Windows legacy preview and matching source](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.1) is available for manual installation. It compiles against the official McNeel RhinoCommon and Grasshopper 6.8 SDK packages; the backported source passed native Rhino 7.24 catalog and revised revolve tests. Native Rhino 6 validation is still pending. Follow the legacy README's installation instructions and limitations: custom-named model units are unsupported, and custom curve recipes use a separate metadata format. Rhino 7 and 8 remain the fully verified releases.
 
+## Video tutorials
+
+- [BlackFox Profile Builder for Rhino](https://youtu.be/F2wWInqTHY8)
+- [BlackFox Profile Builder for Grasshopper](https://youtu.be/BLYa10ZxqOE)
+
+Both links are also available in the Profile Builder **Help** tab and the Grasshopper editor's **Profile Builder Tutorials** menu.
+
 ## Build and edit solids
 
 Choose a library on the left, such as **Europe · IPE**, and then select **IPE 200** from its profile list. Profiles are ordered from smallest to largest by physical section dimensions (largest envelope dimension, then smaller dimension, then area); AISC beams and fractional designations use nominal dimensions and weight or wall thickness. Search narrows the current library by designation, family, or standard. The section preview and workflow tabs follow the selected profile. The public catalog contains 10,531 documented international standard and stock profiles across 83 libraries, matching the public IngeTrazo and SketchUp editions. Set the anchor, cross-section scale, rotation, mirror and offsets, then draw a straight or multi-segment route, or select an existing Rhino curve. The Build tab also creates a 2D reference section or revolves a section around an axis in the XY plane.

@@ -11,6 +11,22 @@ using Rhino.Geometry;
 
 namespace BlackFox.ProfileRhino
 {
+    // Fixed public tutorial URLs, shared by the Rhino help and Grasshopper menus.
+    public static class TutorialLinks
+    {
+        public const string RhinoUrl = "https://youtu.be/F2wWInqTHY8";
+        public const string GrasshopperUrl = "https://youtu.be/BLYa10ZxqOE";
+
+        public static void OpenRhino() { Open(RhinoUrl); }
+        public static void OpenGrasshopper() { Open(GrasshopperUrl); }
+        static void Open(string url)
+        {
+            // Use the system's default browser only in response to a user click.
+            using (var process = System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })) { }
+        }
+    }
+
     // Catalog geometry and the explicitly labelled mm placement parameters stay
     // canonical in millimetres. Rhino paths and solids use the actual document units.
     public static class ModelUnits

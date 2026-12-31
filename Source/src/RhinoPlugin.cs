@@ -196,6 +196,8 @@ namespace BlackFox.ProfileBuilder
             libraryPage.Controls.Add(folders);
             Row(libraryPage, Button("Add library folder", Register), Button("Save profile as 3DM", SaveProfile));
             var help = Page(tabs, "Help");
+            Row(help, TutorialLink("Watch the Rhino tutorial (YouTube)", TutorialLinks.OpenRhino));
+            Row(help, TutorialLink("Watch the Grasshopper tutorial (YouTube)", TutorialLinks.OpenGrasshopper));
             help.Controls.Add(new TextBox { ReadOnly=true, WordWrap=true, Multiline=true, ScrollBars=ScrollBars.Vertical, Width=475, Height=405, Text=
                 "BUILD\r\nChoose a catalog section, set its anchor, rotation, scale and offsets, then build from points or a Rhino curve. Press Enter to finish a drawn path. Stamp adds flat reference curves. Revolve uses a two-point axis in the XY plane.\r\n\r\n" +
                 "MEMBERS\r\nReplace a generated member’s profile or path, copy placement settings, split by distance, extend either end, trim with a plane or subtract a solid cutter. Distances follow Rhino document units.\r\n\r\n" +
@@ -226,6 +228,15 @@ namespace BlackFox.ProfileBuilder
             foreach(var value in controls)
                 row.Controls.Add(value as Control ?? new Label { Text=value.ToString(), AutoSize=true, Margin=new Padding(3,8,3,3) });
             page.Controls.Add(row);
+        }
+        LinkLabel TutorialLink(string text, Action open)
+        {
+            var link=new LinkLabel { Text=text, AutoSize=true, TabStop=true, AccessibleName=text };
+            link.LinkClicked+=(sender,args)=> {
+                try { open(); }
+                catch(Exception error) { MessageBox.Show(this,error.Message,"Profile Builder"); }
+            };
+            return link;
         }
         Button Button(string text,Action action)
         {
