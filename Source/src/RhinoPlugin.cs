@@ -19,7 +19,7 @@ using Rhino.Input.Custom;
 using Rhino.PlugIns;
 
 [assembly: AssemblyTitle("BlackFox Profile Builder")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: System.Runtime.InteropServices.Guid("D8887BD8-0921-47DA-92B3-EB35BD9A1230")]
 
 namespace BlackFox.ProfileBuilder
@@ -205,7 +205,7 @@ namespace BlackFox.ProfileBuilder
                 "GRASSHOPPER\r\nFind catalog, section, sweep, revolve, assembly and quantity components on the BlackFox tab." });
             var about = Page(tabs, "About");
             Row(about, "BlackFox Profile Builder");
-            Row(about, "Version 1.0.1  ·  Rhino 8 and Grasshopper  ·  GPL-3.0-only");
+            Row(about, "Version 1.0.2  ·  Rhino 8 and Grasshopper  ·  GPL-3.0-only");
             Row(about, Button("Restore toolbar icon", () => { string message; ToolbarPlacement.TryPlace(out message); MessageBox.Show(this,message,"Profile Builder"); }));
             Row(about, "Free, open source. 10,531 sections in 83 documented libraries.");
             RefreshLayers();
@@ -479,22 +479,79 @@ namespace BlackFox.ProfileBuilder
             if(string.IsNullOrEmpty(value)) throw new ArgumentException("Select a solid created by Profile Builder.");
             return MemberRecipe.Decode(value);
         }
+        static ObjRef PickDistinctSolid(RhinoDoc d,string prompt,Guid exclude)
+        {
+            d.Objects.UnselectAll();
+            using(var get=new GetObject())
+            {
+                get.SetCommandPrompt(prompt);
+                get.GeometryFilter=ObjectType.Brep|ObjectType.Extrusion;
+                get.SubObjectSelect=false;
+                get.GroupSelect=false;
+                get.EnablePreSelect(false,true);
+                get.SetCustomGeometryFilter((rhObj,geometry,componentIndex)=>rhObj!=null && rhObj.Id!=exclude);
+                return get.Get()==GetResult.Object ? get.Object(0):null;
+            }
+        }
+        static string StoredRecipe(RhinoDoc d,Guid id)
+        {
+            var current=d.Objects.FindId(id);
+            return current==null ? null:current.Attributes.GetUserString(MemberRecipe.Key);
+        }
+        static bool ApplyRecipeAttributes(RhinoDoc d,Guid id,ObjectAttributes attributes,string expected)
+        {
+            var current=d.Objects.FindId(id);
+            if(current==null) return false;
+            // Rhino does not always detect user-data-only attribute changes.
+            // Touch a native attribute on the independent copy before committing.
+            attributes.LayerIndex=attributes.LayerIndex;
+            d.Objects.ModifyAttributes(current,attributes,true);
+            return StoredRecipe(d,id)==expected;
+        }
         static void Replace(RhinoDoc d,ObjRef obj,MemberRecipe recipe)
         {
-            var geometry=GeometryFor(d,recipe);
-            var attributes=obj.Object().Attributes.Duplicate();
-            attributes.SetUserString(MemberRecipe.Key,recipe.Encode());
-            if(!d.Objects.Replace(obj.ObjectId,geometry)) throw new InvalidOperationException("Could not replace the member.");
-            d.Objects.ModifyAttributes(obj.ObjectId,attributes,true);
+            var id=obj.ObjectId;
+            var current=d.Objects.FindId(id);
+            if(current==null) throw new InvalidOperationException("The member no longer exists.");
+            var original=current.Attributes.Duplicate();
+            var before=original.GetUserString(MemberRecipe.Key);
+            var encoded=recipe.Encode();
+            var attributes=original.Duplicate();
+            if(!attributes.SetUserString(MemberRecipe.Key,encoded) && attributes.GetUserString(MemberRecipe.Key)!=encoded)
+                throw new InvalidOperationException("Could not prepare member metadata.");
+            using(var geometry=GeometryFor(d,recipe))
+            using(var oldGeometry=obj.Brep().DuplicateBrep())
+            {
+                if(!d.Objects.Replace(id,geometry)) throw new InvalidOperationException("Could not replace the member.");
+                try
+                {
+                    if(!ApplyRecipeAttributes(d,id,attributes,encoded))
+                        throw new InvalidOperationException("Could not persist updated member metadata.");
+                }
+                catch(Exception error)
+                {
+                    bool restoredGeometry=d.Objects.Replace(id,oldGeometry);
+                    bool restoredAttributes=ApplyRecipeAttributes(d,id,original,before);
+                    if(!restoredGeometry || !restoredAttributes)
+                        throw new InvalidOperationException("Could not restore the original member after a metadata update failed; use Undo.",error);
+                    throw;
+                }
+            }
+        }
+        static void MatchMembers(RhinoDoc d,Guid sourceId,MemberRecipe recipe,ObjRef target)
+        {
+            if(target.ObjectId==sourceId) throw new ArgumentException("Select a different target member.");
+            var changed=Read(target);
+            changed.Section=recipe.Section; changed.Options=recipe.Options; changed.Density=recipe.Density; changed.Rate=recipe.Rate;
+            Replace(d,target,changed);
         }
         void Match(RhinoDoc d)
         {
             var source=PickSolid("Source member"); if(source==null) return;
+            var sourceId=source.ObjectId;
             var recipe=Read(source);
-            var target=PickSolid("Target member"); if(target==null) return;
-            var changed=Read(target);
-            changed.Section=recipe.Section; changed.Options=recipe.Options; changed.Density=recipe.Density; changed.Rate=recipe.Rate;
-            Replace(d,target,changed);
+            var target=PickDistinctSolid(d,"Target member",sourceId); if(target==null) return;
+            MatchMembers(d,sourceId,recipe,target);
         }
         void Edit(RhinoDoc d,string action)
         {
@@ -511,33 +568,39 @@ namespace BlackFox.ProfileBuilder
                 if(recipe.Closed) throw new ArgumentException("Select a member with an open route.");
                 double distance=0;
                 if(RhinoGet.GetNumber("Distance in document units",false,ref distance)!=Result.Success) return;
-                if(distance<=0) throw new ArgumentException("Enter a positive distance.");
-                var total=Routes.Stations(recipe.Stations).Last();
-                var tol=d.ModelAbsoluteTolerance;
-                if(action=="split")
-                {
-                    var second=MemberRecipe.Decode(recipe.Encode());
-                    second.Stations=Routes.Slice(recipe.Stations,distance,total,tol);
-                    recipe.Stations=Routes.Slice(recipe.Stations,0,distance,tol);
-                    GeometryFor(d,recipe);
-                    var id=Add(d,second,obj.Object().Attributes.Duplicate());
-                    try { Replace(d,obj,recipe); } catch { d.Objects.Delete(id,true); throw; }
-                    return;
-                }
-                recipe.Stations=Routes.Slice(recipe.Stations,action=="start"?-distance:0,action=="end"?total+distance:total,tol);
+                EditDistance(d,obj,recipe,action,distance);
+                return;
             }
+            Replace(d,obj,recipe);
+        }
+        static void EditDistance(RhinoDoc d,ObjRef obj,MemberRecipe recipe,string action,double distance)
+        {
+            if(recipe.Closed) throw new ArgumentException("Select a member with an open route.");
+            if(distance<=0) throw new ArgumentException("Enter a positive distance.");
+            var total=Routes.Stations(recipe.Stations).Last();
+            var tol=d.ModelAbsoluteTolerance;
+            if(action=="split")
+            {
+                var second=MemberRecipe.Decode(recipe.Encode());
+                second.Stations=Routes.Slice(recipe.Stations,distance,total,tol);
+                recipe.Stations=Routes.Slice(recipe.Stations,0,distance,tol);
+                using(GeometryFor(d,recipe)) { }
+                var id=Add(d,second,obj.Object().Attributes.Duplicate());
+                try { Replace(d,obj,recipe); } catch { d.Objects.Delete(id,true); throw; }
+                return;
+            }
+            recipe.Stations=Routes.Slice(recipe.Stations,action=="start"?-distance:0,action=="end"?total+distance:total,tol);
             Replace(d,obj,recipe);
         }
         static void Trim(RhinoDoc d,bool solid)
         {
             var target=PickSolid("Select solid to trim"); if(target==null) return;
-            var b=Engine.Solid(target.Brep().DuplicateBrep());
             Brep[] result;
             if(solid)
             {
-                var cutter=PickSolid("Select cutter solid"); if(cutter==null) return;
-                if(cutter.ObjectId==target.ObjectId) throw new ArgumentException("Select a different cutter.");
-                result=Brep.CreateBooleanDifference(b,Engine.Solid(cutter.Brep().DuplicateBrep()),d.ModelAbsoluteTolerance);
+                var cutter=PickDistinctSolid(d,"Select cutter solid",target.ObjectId); if(cutter==null) return;
+                CutWithSolid(d,target,cutter);
+                return;
             }
             else
             {
@@ -546,9 +609,21 @@ namespace BlackFox.ProfileBuilder
                    RhinoGet.GetPoint("Point on side to keep",false,out c)!=Result.Success) return;
                 var normal=Engine.Direction(a,n,d.ModelAbsoluteTolerance);
                 if((c-a)*normal>0) normal=-normal;
-                result=b.Trim(new Plane(a,normal),d.ModelAbsoluteTolerance);
+                using(var b=Engine.Solid(target.Brep().DuplicateBrep()))
+                    result=b.Trim(new Plane(a,normal),d.ModelAbsoluteTolerance);
                 if(result!=null) result=result.Select(piece=>piece.IsSolid?piece:piece.CapPlanarHoles(d.ModelAbsoluteTolerance)).ToArray();
             }
+            CommitCut(d,target,result);
+        }
+        static void CutWithSolid(RhinoDoc d,ObjRef target,ObjRef cutter)
+        {
+            if(cutter.ObjectId==target.ObjectId) throw new ArgumentException("Select a different cutter.");
+            using(var b=Engine.Solid(target.Brep().DuplicateBrep()))
+            using(var c=Engine.Solid(cutter.Brep().DuplicateBrep()))
+                CommitCut(d,target,Brep.CreateBooleanDifference(b,c,d.ModelAbsoluteTolerance));
+        }
+        static void CommitCut(RhinoDoc d,ObjRef target,Brep[] result)
+        {
             if(result==null || result.Length==0) throw new ArgumentException("The cut did not leave a usable solid.");
             var pieces=result.Select(Engine.Solid).ToList();
             var attributes=target.Object().Attributes.Duplicate();

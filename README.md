@@ -1,17 +1,17 @@
-# BlackFox Profile Builder 1.0.1
+# BlackFox Profile Builder 1.0.2
 
 Free and open-source Yak package for Rhino and Grasshopper on Windows, with separate builds for Rhino 7.24+ and Rhino 8.23+.
 
 ## Install
 
 1. Close Rhino. Install only one edition of BlackFox Profile Builder at a time; the public and other editions share component identifiers for Grasshopper document compatibility.
-2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or [download the revised Yak matching your Rhino version](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.1). For manual installation, run the matching command below, replacing the example path with your downloaded package.
+2. Open `PackageManager` in Rhino and search for `blackfox_profile_builder_public`, or [download the revised Yak matching your Rhino version](https://github.com/davidsmavrov-debug/blackfox-rhino-profile-builder/releases/tag/v1.0.2). For manual installation, run the matching command below, replacing the example path with your downloaded package.
 
    ```powershell
    # Rhino 8.23+
-   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.1-rh8_23-win.yak"
+   & "C:\Program Files\Rhino 8\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.2-rh8_23-win.yak"
    # Rhino 7.24+
-   & "C:\Program Files\Rhino 7\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.1-rh7_24-win.yak"
+   & "C:\Program Files\Rhino 7\System\Yak.exe" install "C:\Downloads\blackfox_profile_builder_public-1.0.2-rh7_24-win.yak"
    ```
 
 3. Start Rhino. Click the **Profile Builder** toolbar icon or run `BlackFoxProfileBuilder`. The toolbar button can be docked with Rhino toolbars. Rhino 7 users can run `BlackFoxProfileBuilder` or manually load the supplied `.rui` file; automatic toolbar positioning is available on Rhino 8. In Grasshopper, click **Profile Builder** in the editor menu to open the same window, or use the components on the **BlackFox** tab.
@@ -68,3 +68,12 @@ Created by David Mavrov, with development assistance from ChatGPT and Codex (Ope
 ## 1.0.1: Revolve radial clearance
 
 Revolve accepts an optional nonnegative radial gap from the closest profile boundary to the axis, in active document units. Zero retains original placement. A positive gap greater than the model absolute tolerance prevents problematic rounded-corner contact with the axis. Sweeps now support both signs up to 360 degrees. In Grasshopper, the original four-input component is upgraded with an optional fifth Axis clearance input; old definitions remain reusable. Native Rhino 7.24/8.23: 10,531/10,531 catalog solids and 120 new regressions per host. Rhino 6 preview native validation still pending.
+
+
+## 1.0.2: Member editing reliability
+
+- Sequential Extend and Split now persist updated member recipes, keeping native geometry and metadata in sync after each operation.
+- Match settings and Cut with solid now require distinct second objects; the source or target cannot be inadvertently selected again.
+- Updated member recipes preserve independent object IDs, unrelated attributes and physical route lengths; native Undo and Redo remain available.
+- Catalog data and Grasshopper component IDs/inputs are unchanged. Existing files remain compatible.
+- See the native regression and interactive checklist in Source/MEMBER-EDITING-TESTS.md.

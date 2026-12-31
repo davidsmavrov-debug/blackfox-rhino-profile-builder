@@ -12,7 +12,7 @@ using Rhino;
 using Rhino.Geometry;
 using BlackFox.ProfileRhino;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: Guid("b50ad410-cd3e-4dcf-aa72-fbe57ec1d469")]
 
 namespace BlackFox.ProfileGrasshopper
